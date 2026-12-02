@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAG Studio — Interactive Architecture</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #6d28d9;
+      --primary-fg: #ffffff;
+      --c1: #2563eb;
+      --c2: #0d9488;
+      --c3: #ea580c;
+      --c4: #d97706;
+      --pill: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 20px; }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    h1 { margin: 0; font-size: 22px; font-weight: 700; }
+    .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .flow-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .flow-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .meta-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .svg-wrap { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 720px; height: auto; display: block; user-select: none; }
+    .arch-node { cursor: pointer; transition: opacity 0.2s; }
+    .arch-edge { transition: opacity 0.2s; }
+    .detail-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; padding: 2px 8px; border-radius: 4px; background: var(--pill); color: var(--fg); }
+    .files { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); }
+    .detail-title { margin: 6px 0 0; font-size: 18px; font-weight: 600; }
+    .detail-desc { margin: 8px 0 12px; font-size: 14px; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .subcard { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--bg); }
+    .subcard-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .subcard-body { font-size: 12px; color: var(--muted); }
+    .tech-line { margin-top: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>RAG Studio — Interactive Architecture</h1>
+        <p class="subtitle">Filter by workflow or click any service box to see the scenarios &amp; tech stack handled there.</p>
+      </div>
+      <div class="tabs">
+        <button data-flow="all" class="flow-btn active">All Flows</button>
+        <button data-flow="auth" class="flow-btn">Auth</button>
+        <button data-flow="upload" class="flow-btn">Upload &amp; Index</button>
+        <button data-flow="chat" class="flow-btn">Chat &amp; SSE</button>
+        <button data-flow="delete" class="flow-btn">Delete</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="meta-row">
+        <span id="flow-summary">Full system topology across 5 services and 3 local data stores</span>
+        <span>Click any box to inspect</span>
+      </div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 920 380" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" />
+            </marker>
+          </defs>
+          <g fill="none" stroke-width="2">
+            <path data-flows="auth upload chat delete" d="M 182 135 L 242 135" stroke="#2563eb" style="color:#2563eb" marker-end="url(#arrow)" class="arch-edge" />
+            <text data-flows="auth upload chat delete" x="212" y="122" text-anchor="middle" font-size="12" fill="#475569" class="arch-edge">JWT / SSE</text>
+
+            <path data-flows="auth upload chat delete" d="M 325 206 L 265 268" stroke="#d97706" style="color:#d97706" marker-end="url(#arrow)" class="arch-edge" />
+            <text data-flows="auth upload chat delete" x="266" y="242" font-size="12" fill="#475569" class="arch-edge">Mongoose</text>
+
+            <path data-flows="upload delete" d="M 385 206 L 415 268" stroke="#0d9488" style="color:#0d9488" marker-end="url(#arrow)" class="arch-edge" />
+            <text data-flows="upload delete" x="415" y="242" font-size="12" fill="#475569" class="arch-edge">Multer / fs</text>
+
+            <path data-flows="upload chat delete" d="M 442 135 L 502 135" stroke="#0d9488" style="color:#0d9488" marker-end="url(#arrow)" class="arch-edge" />
+            <text data-flows="upload chat delete" x="472" y="122" text-anchor="middle" font-size="12" fill="#475569" class="arch-edge">Axios HTTP</text>
+
+            <path data-flows="upload chat delete" d="M 605 206 L 605 268" stroke="#0d9488" style="color:#0d9488" marker-end="url(#arrow)" marker-start="url(#arrow)" class="arch-edge" />
+            <text data-flows="upload chat delete" x="615" y="242" font-size="12" fill="#475569" class="arch-edge">Index &amp; Meta</text>
+
+            <path data-flows="chat" d="M 345 64 L 345 30 L 820 30 L 820 68" stroke="#ea580c" style="color:#ea580c" marker-end="url(#arrow)" class="arch-edge" />
+            <text data-flows="chat" x="582" y="22" text-anchor="middle" font-size="12" fill="#475569" class="arch-edge">Prompt + NDJSON Stream (/api/chat)</text>
+          </g>
+
+          <g data-node="frontend" data-flows="auth upload chat delete" class="arch-node">
+            <rect x="16" y="76" width="166" height="122" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+            <text x="99" y="102" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Frontend UI</text>
+            <text x="99" y="122" text-anchor="middle" font-size="12" font-family="monospace" fill="#2563eb">:3000</text>
+            <text x="99" y="144" text-anchor="middle" font-size="12" fill="#475569">HTML / CSS / JS</text>
+            <text x="99" y="162" text-anchor="middle" font-size="12" fill="#475569">Fetch ReadableStream</text>
+            <text x="99" y="180" text-anchor="middle" font-size="12" fill="#475569">localStorage JWT</text>
+          </g>
+
+          <g data-node="node" data-flows="auth upload chat delete" class="arch-node">
+            <rect x="246" y="64" width="196" height="142" rx="12" fill="#ffffff" stroke="#6d28d9" stroke-width="2.2" />
+            <text x="344" y="90" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Node.js + Express API</text>
+            <text x="344" y="110" text-anchor="middle" font-size="12" font-family="monospace" fill="#6d28d9">:5001</text>
+            <text x="344" y="132" text-anchor="middle" font-size="12" fill="#475569">JWT, bcrypt, Helmet, Limiter</text>
+            <text x="344" y="150" text-anchor="middle" font-size="12" fill="#475569">Multer (8 formats, 50MB)</text>
+            <text x="344" y="168" text-anchor="middle" font-size="12" fill="#475569">promptBuilder + SSE Bridge</text>
+            <text x="344" y="186" text-anchor="middle" font-size="12" fill="#475569">NDJSON Stream Parser</text>
+          </g>
+
+          <g data-node="python" data-flows="upload chat delete" class="arch-node">
+            <rect x="506" y="64" width="204" height="142" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="2" />
+            <text x="608" y="90" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Python FastAPI Service</text>
+            <text x="608" y="110" text-anchor="middle" font-size="12" font-family="monospace" fill="#0d9488">:8001</text>
+            <text x="608" y="132" text-anchor="middle" font-size="12" fill="#475569">8-Format Parsers + clean_text</text>
+            <text x="608" y="150" text-anchor="middle" font-size="12" fill="#475569">Tesseract OCR (&lt;100 chars)</text>
+            <text x="608" y="168" text-anchor="middle" font-size="12" fill="#475569">500w Prose / 1-Row Tables</text>
+            <text x="608" y="186" text-anchor="middle" font-size="12" fill="#475569">all-MiniLM-L6-v2 (384d)</text>
+          </g>
+
+          <g data-node="ollama" data-flows="chat" class="arch-node">
+            <rect x="738" y="72" width="166" height="126" rx="12" fill="#ffffff" stroke="#ea580c" stroke-width="2" />
+            <text x="821" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Ollama Local LLM</text>
+            <text x="821" y="118" text-anchor="middle" font-size="12" font-family="monospace" fill="#ea580c">:11434</text>
+            <text x="821" y="142" text-anchor="middle" font-size="12" fill="#475569">llama3.2:1b (temp 0.1)</text>
+            <text x="821" y="160" text-anchor="middle" font-size="12" fill="#475569">Offline Grounded Q&amp;A</text>
+            <text x="821" y="178" text-anchor="middle" font-size="12" fill="#475569">NDJSON Token Stream</text>
+          </g>
+
+          <g data-node="mongo" data-flows="auth upload chat delete" class="arch-node">
+            <rect x="132" y="272" width="196" height="90" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8" />
+            <text x="230" y="298" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">MongoDB (:27017)</text>
+            <text x="230" y="318" text-anchor="middle" font-size="12" fill="#475569">User, Document, Conversation</text>
+            <text x="230" y="338" text-anchor="middle" font-size="12" fill="#475569">Status + History (Last 6 msgs)</text>
+          </g>
+
+          <g data-node="uploads" data-flows="upload delete" class="arch-node">
+            <rect x="348" y="272" width="154" height="90" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8" />
+            <text x="425" y="298" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Local Uploads</text>
+            <text x="425" y="318" text-anchor="middle" font-size="12" fill="#475569">backend/uploads/</text>
+            <text x="425" y="338" text-anchor="middle" font-size="12" fill="#475569">Raw Files + Sync Delete</text>
+          </g>
+
+          <g data-node="faiss" data-flows="upload chat delete" class="arch-node">
+            <rect x="524" y="272" width="212" height="90" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="1.8" />
+            <text x="630" y="298" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">FAISS Vector Store</text>
+            <text x="630" y="318" text-anchor="middle" font-size="12" fill="#475569">IndexFlatIP Cosine Search (Top 5)</text>
+            <text x="630" y="338" text-anchor="middle" font-size="12" fill="#475569">.index + .meta.json (File + Page)</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="detail-head">
+        <div>
+          <span id="detail-badge" class="badge">PORT 5001</span>
+          <h2 id="detail-title" class="detail-title">Node.js + Express API</h2>
+        </div>
+        <span id="detail-files" class="files">backend/server.js · controllers/ · services/</span>
+      </div>
+      <p id="detail-desc" class="detail-desc"></p>
+      <div id="detail-scenarios" class="grid-2"></div>
+    </div>
+
+    <div>
+      <h2 style="margin:0 0 12px; font-size:16px;">All Handled Scenarios &amp; Tech Stack</h2>
+      <div class="grid-3">
+        <div class="panel">
+          <div class="subcard-title">1. Auth &amp; Security</div>
+          <div class="subcard-body">Password hashing (12 rounds), 7d JWT Bearer protection, rate limiting (200/15m), input validation.</div>
+          <div class="tech-line">bcryptjs · jsonwebtoken · helmet · express-validator</div>
+        </div>
+        <div class="panel">
+          <div class="subcard-title">2. Scanned PDFs (OCR Fallback)</div>
+          <div class="subcard-body">Pages with &lt;100 digital chars trigger single-page 200 DPI OCR + word confidence tracking.</div>
+          <div class="tech-line">pdfplumber · pdf2image · Poppler · pytesseract</div>
+        </div>
+        <div class="panel">
+          <div class="subcard-title">3. Tables Without Row Bleed</div>
+          <div class="subcard-body">Prose uses 500w/50w chunks; CSV, XLSX &amp; PDF tables use 1 row = 1 chunk with headers preserved.</div>
+          <div class="tech-line">chunker.py · openpyxl · csv · extract_tables()</div>
+        </div>
+        <div class="panel">
+          <div class="subcard-title">4. Accurate File &amp; Page Citations</div>
+          <div class="subcard-body">documentName threaded Node -&gt; FastAPI -&gt; .meta.json and stored in MongoDB message sources.</div>
+          <div class="tech-line">Axios · FastAPI · FAISS .meta.json · Mongoose</div>
+        </div>
+        <div class="panel">
+          <div class="subcard-title">5. Authenticated Live Streaming</div>
+          <div class="subcard-body">Custom fetch ReadableStream + consumeNdjsonChunk replaces EventSource for POST + JWT streaming.</div>
+          <div class="tech-line">Fetch ReadableStream · Express SSE · Axios stream</div>
+        </div>
+        <div class="panel">
+          <div class="subcard-title">6. Grounded Offline AI Answers</div>
+          <div class="subcard-body">Normalized 384d embeddings, cosine search (top_k=5), 6-msg memory, temp 0.1 strict prompt.</div>
+          <div class="tech-line">all-MiniLM-L6-v2 · IndexFlatIP · Ollama llama3.2:1b</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const nodeData = {
+      frontend: {
+        badge: 'PORT 3000',
+        title: 'Frontend UI',
+        files: 'frontend/*.html · frontend/js/api.js, upload.js, chat.js',
+        desc: 'Static multi-page web app handling login/signup, multi-file uploads, document status polling, and live streaming chat.',
+        scenarios: [
+          ['Authenticated SSE Streaming', 'Uses fetch() + res.body.getReader() + TextDecoder instead of EventSource so POST bodies and Bearer JWT headers work.'],
+          ['Session & UI Polling', 'Stores JWT in localStorage and polls GET /api/documents until processingStatus reaches completed.']
+        ]
+      },
+      node: {
+        badge: 'PORT 5001',
+        title: 'Node.js + Express API',
+        files: 'backend/server.js · controllers/ · services/ · middleware/',
+        desc: 'Central orchestrator handling auth, file uploads, async Python indexing calls, strict prompt assembly, and SSE token streaming.',
+        scenarios: [
+          ['Auth, Validation & Security', 'bcryptjs password hashing (12 rounds), JWT protect middleware, Helmet, CORS, rate limiting (200/15m), express-validator.'],
+          ['File Upload & Sync', 'Multer validates 8 formats (up to 10 files, 50MB max), stores locally, passes documentName to Python, and syncs 3-way deletes.'],
+          ['Prompting & Memory', 'promptBuilder.js injects SYSTEM_PROMPT, last 6 conversation messages, and top 5 FAISS chunks without an extra LLM summary call.'],
+          ['NDJSON-to-SSE Stream Bridge', 'consumeNdjsonChunk buffers partial TCP lines from Ollama stream and flushes SSE token/done events with disconnect detection.']
+        ]
+      },
+      python: {
+        badge: 'PORT 8001',
+        title: 'Python FastAPI RAG Service',
+        files: 'python_service/main.py · rag/parsers/ · chunker.py · embedder.py',
+        desc: 'Dedicated AI and document ingestion engine exposing /process, /search, /index/{doc_id}, and /health.',
+        scenarios: [
+          ['8-Format Parsing', 'PARSER_REGISTRY dispatches PDF, DOCX, PPTX, XLSX, CSV, HTML, Markdown, and TXT through a common BaseParser interface.'],
+          ['Selective OCR Fallback', 'pdfplumber triggers 200 DPI pdf2image + Tesseract OCR (--psm 6) only on PDF pages with <100 chars, saving word confidence.'],
+          ['Dual Chunking Strategy', '500-word/50-overlap prose chunks vs. 1-row-per-chunk structured chunks for CSV/XLSX and PDF tables to avoid row bleed.'],
+          ['Dense Vector Embeddings', 'sentence-transformers (all-MiniLM-L6-v2) encodes batches of 32 into 384d L2-normalized vectors.']
+        ]
+      },
+      ollama: {
+        badge: 'PORT 11434',
+        title: 'Ollama Local LLM',
+        files: 'backend/services/ollamaService.js · backend/.env',
+        desc: 'Runs llama3.2:1b completely offline on your Mac to generate answers grounded only in retrieved chunks.',
+        scenarios: [
+          ['Strict Grounding', 'Low temperature (0.1) + SYSTEM_PROMPT forces context-only replies or "Not found in the provided documents".'],
+          ['Token Streaming', 'POST /api/chat with stream: true emits NDJSON tokens immediately as they are generated.']
+        ]
+      },
+      mongo: {
+        badge: 'PORT 27017',
+        title: 'MongoDB (rag_studio)',
+        files: 'backend/models/User.js, Document.js, Conversation.js',
+        desc: 'Document database storing user accounts, document extraction/chunk metadata, and conversation history with citations.',
+        scenarios: [
+          ['Document Lifecycle', 'Tracks processingStatus (pending -> processing -> completed/failed), extracted tables, and ocrPageDetails.'],
+          ['Conversation Memory & Citations', 'Persists user/assistant messages alongside documentId, documentName, pageNumber, chunkId, and relevanceScore.']
+        ]
+      },
+      uploads: {
+        badge: 'DISK STORAGE',
+        title: 'Local Uploads Directory',
+        files: 'backend/uploads/ · backend/config/multer.js',
+        desc: 'Stores the raw uploaded files on disk so Python parsers can read them and Node can unlink them on delete.',
+        scenarios: [
+          ['Multer Disk Storage', 'Stores timestamp-prefixed files up to 50MB and validates both file extension and MIME type (with Markdown MIME fallback).'],
+          ['Synchronized Deletion', 'Unlinked via fs.unlinkSync alongside FAISS index removal and MongoDB deleteOne().']
+        ]
+      },
+      faiss: {
+        badge: 'VECTOR STORE',
+        title: 'FAISS Vector Store',
+        files: 'python_service/rag/faiss_store.py · ~/.rag_studio/vector_store/',
+        desc: 'Per-document vector index (.index) paired with JSON chunk metadata (.meta.json) and an in-memory cache.',
+        scenarios: [
+          ['Exact Cosine Similarity', 'faiss.IndexFlatIP(384) over L2-normalized vectors searches across all completed user docs and returns global Top 5 chunks.'],
+          ['Self-Describing Citations', '.meta.json stores chunkId, documentName, pageNumber, and content so /search never returns "Unknown" sources.']
+        ]
+      }
+    };
+
+    const flowSummaries = {
+      all: 'Full system topology across 5 services and 3 local data stores',
+      auth: 'Auth flow: Frontend (JWT) -> Node.js (bcrypt/JWT/validator) -> MongoDB (User)',
+      upload: 'Ingestion flow: Frontend -> Node (Multer) -> Uploads + MongoDB -> Python (/process, OCR, Chunk, Embed) -> FAISS',
+      chat: 'Chat RAG flow: Frontend -> Node -> Python (/search FAISS Top 5) -> Node (Prompt + History) -> Ollama Stream -> SSE + MongoDB',
+      delete: 'Synced Delete: Frontend -> Node -> Unlink Uploads + Python DELETE /index/{id} (FAISS) + MongoDB deleteOne()'
+    };
+
+    const flowBtns = document.querySelectorAll('.flow-btn');
+    const archNodes = document.querySelectorAll('.arch-node');
+    const archEdges = document.querySelectorAll('.arch-edge');
+    const flowSummary = document.getElementById('flow-summary');
+
+    function selectNode(key) {
+      const info = nodeData[key];
+      if (!info) return;
+      document.getElementById('detail-badge').textContent = info.badge;
+      document.getElementById('detail-title').textContent = info.title;
+      document.getElementById('detail-files').textContent = info.files;
+      document.getElementById('detail-desc').textContent = info.desc;
+      document.getElementById('detail-scenarios').innerHTML = info.scenarios.map(([title, body]) => `
+        <div class="subcard">
+          <div class="subcard-title">${title}</div>
+          <div class="subcard-body">${body}</div>
+        </div>
+      `).join('');
+
+      archNodes.forEach((n) => {
+        const rect = n.querySelector('rect');
+        rect.style.filter = n.dataset.node === key ? 'drop-shadow(0 0 6px rgba(109,40,217,0.45))' : 'none';
+      });
+    }
+
+    archNodes.forEach((n) => n.addEventListener('click', () => selectNode(n.dataset.node)));
+
+    flowBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const flow = btn.dataset.flow;
+        flowBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        [...archNodes, ...archEdges].forEach((el) => {
+          const flows = (el.dataset.flows || '').split(' ');
+          el.style.opacity = flow === 'all' || flows.includes(flow) ? '1' : '0.18';
+        });
+        flowSummary.textContent = flowSummaries[flow];
+      });
+    });
+
+    selectNode('node');
+  </script>
+</body>
+</html>

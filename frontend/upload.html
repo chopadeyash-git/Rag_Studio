@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload - RAG Studio</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <div id="sidebar-mount"></div>
+
+    <div class="main-content">
+      <div class="page-header">
+        <h1 class="page-title">Upload Documents</h1>
+        <p class="page-subtitle">Add documents to your knowledge base — PDF, Word, PowerPoint, Excel, CSV, HTML, and Markdown all supported</p>
+      </div>
+
+      <div class="page-body">
+        <div class="upload-page-grid">
+          <div class="upload-page-main">
+            <div class="info-bar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Files are processed automatically. OCR and table extraction are applied to scanned or table-heavy PDFs. Max file size: 50 MB each.
+            </div>
+
+            <div class="card">
+              <div class="card-body">
+                <div class="upload-zone" id="upload-zone">
+                  <input type="file" id="file-input" multiple accept=".pdf,.docx,.txt,.pptx,.xlsx,.csv,.html,.htm,.md,.markdown" />
+                  <div class="upload-zone-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  </div>
+                  <div class="upload-zone-title">Drop files here or click to browse</div>
+                  <div class="upload-zone-hint">PDF, DOCX, TXT, PPTX, XLSX, CSV, HTML, or Markdown — up to 10 files at once</div>
+                </div>
+
+                <div class="file-queue" id="file-queue"></div>
+
+                <div style="display:flex;justify-content:flex-end;margin-top:20px;gap:12px;">
+                  <button class="btn btn-secondary" id="clear-btn" style="display:none" onclick="clearQueue()">Clear</button>
+                  <button class="btn btn-primary" id="upload-btn" style="display:none" onclick="uploadFiles()">
+                    <span id="upload-btn-label">Upload Files</span>
+                    <span id="upload-spinner" class="spinner spinner-sm" style="display:none;border-color:rgba(255,255,255,0.3);border-top-color:white;"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Uploaded recently -->
+            <div style="margin-top:32px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+                <h2 style="font-size:14px;font-weight:600;">Recent Uploads</h2>
+                <a href="documents.html" class="btn btn-secondary btn-sm">View all</a>
+              </div>
+              <div id="recent-uploads" class="card">
+                <div style="padding:40px;text-align:center;"><div class="spinner" style="margin:0 auto;"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="upload-page-aside">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Supported File Types</span>
+              </div>
+              <div class="card-body">
+                <div class="format-grid">
+                  <div class="format-item">
+                    <div class="doc-type-icon">PDF</div>
+                    <div>
+                      <div class="format-name">PDF</div>
+                      <div class="format-desc">OCR + table extraction</div>
+                    </div>
+                  </div>
+                  <div class="format-item">
+                    <div class="doc-type-icon">DOC</div>
+                    <div>
+                      <div class="format-name">Word</div>
+                      <div class="format-desc">.docx documents</div>
+                    </div>
+                  </div>
+                  <div class="format-item">
+                    <div class="doc-type-icon">PPT</div>
+                    <div>
+                      <div class="format-name">PowerPoint</div>
+                      <div class="format-desc">Slides + speaker notes</div>
+                    </div>
+                  </div>
+                  <div class="format-item">
+                    <div class="doc-type-icon">XLS</div>
+                    <div>
+                      <div class="format-name">Excel</div>
+                      <div class="format-desc">Every sheet, row by row</div>
+                    </div>
+                  </div>
+                  <div class="format-item">
+                    <div class="doc-type-icon">CSV</div>
+                    <div>
+                      <div class="format-name">CSV</div>
+                      <div class="format-desc">Row-level precision</div>
+                    </div>
+                  </div>
+                  <div class="format-item">
+                    <div class="doc-type-icon">TXT</div>
+                    <div>
+                      <div class="format-name">Plain Text</div>
+                      <div class="format-desc">.txt files</div>
+                    </div>
+                  </div>
+                  <div class="format-item">
+                    <div class="doc-type-icon">HTM</div>
+                    <div>
+                      <div class="format-name">HTML</div>
+                      <div class="format-desc">Visible text extracted</div>
+                    </div>
+                  </div>
+                  <div class="format-item">
+                    <div class="doc-type-icon">MD</div>
+                    <div>
+                      <div class="format-name">Markdown</div>
+                      <div class="format-desc">.md / .markdown</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:20px;">
+              <div class="card-header">
+                <span class="card-title">Good to Know</span>
+              </div>
+              <div class="card-body">
+                <ul class="tips-list">
+                  <li>Scanned PDFs are automatically detected and run through OCR — no need to flag them yourself.</li>
+                  <li>Tables inside PDFs are extracted separately from surrounding text, so lookups against rows stay precise.</li>
+                  <li>CSV and Excel files are indexed row-by-row rather than as one block, so questions about a single row return exactly that row.</li>
+                  <li>Processing runs in the background — you can keep uploading while earlier files finish.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/upload.js"></script>
+</body>
+</html>

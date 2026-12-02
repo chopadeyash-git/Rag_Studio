@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - RAG Studio</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar injected by JS -->
+    <div id="sidebar-mount"></div>
+
+    <div class="main-content">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">Overview of your document workspace</p>
+          </div>
+          <a href="upload.html" class="btn btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Upload
+          </a>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <!-- Stats -->
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Documents</div>
+            <div class="stat-value" id="stat-docs">--</div>
+            <div class="stat-sub">All uploaded files</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Processed</div>
+            <div class="stat-value" id="stat-processed">--</div>
+            <div class="stat-sub">Ready for search</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Conversations</div>
+            <div class="stat-value" id="stat-convs">--</div>
+            <div class="stat-sub">Chat sessions</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pending</div>
+            <div class="stat-value" id="stat-pending">--</div>
+            <div class="stat-sub">Awaiting processing</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px;" class="dashboard-grid">
+          <!-- Recent Docs -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Recent Documents</span>
+              <a href="documents.html" class="btn btn-secondary btn-sm">View all</a>
+            </div>
+            <div id="recent-docs-list">
+              <div class="activity-list" id="recent-docs-content">
+                <div style="padding:40px;text-align:center;">
+                  <div class="spinner" style="margin:0 auto;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Quick Actions</span>
+            </div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+              <a href="upload.html" class="btn btn-secondary btn-lg" style="justify-content:flex-start;gap:12px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Upload New Documents
+              </a>
+              <a href="chat.html" class="btn btn-secondary btn-lg" style="justify-content:flex-start;gap:12px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Start New Chat
+              </a>
+              <a href="documents.html" class="btn btn-secondary btn-lg" style="justify-content:flex-start;gap:12px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Manage Documents
+              </a>
+              <a href="history.html" class="btn btn-secondary btn-lg" style="justify-content:flex-start;gap:12px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 1 .5 4"/></svg>
+                View Chat History
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

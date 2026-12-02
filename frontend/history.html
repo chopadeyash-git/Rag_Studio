@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>History - RAG Studio</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <div id="sidebar-mount"></div>
+
+    <div class="main-content">
+      <div class="page-header">
+        <h1 class="page-title">Conversation History</h1>
+        <p class="page-subtitle">Browse and search your past chat sessions</p>
+      </div>
+
+      <div class="page-body">
+        <div class="filter-bar" style="margin-bottom:20px;">
+          <div class="search-bar" style="flex:1;max-width:360px;">
+            <svg class="search-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="form-input" id="search-input" placeholder="Search conversations..." />
+          </div>
+        </div>
+
+        <div id="history-container">
+          <div style="text-align:center;padding:60px;"><div class="spinner spinner-lg" style="margin:0 auto;"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete confirm modal -->
+  <div class="modal-backdrop" id="delete-modal" style="display:none;">
+    <div class="modal">
+      <div class="modal-title">Delete Conversation</div>
+      <div class="modal-text">This will permanently delete this conversation and all its messages.</div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+        <button class="btn btn-danger" id="confirm-delete-btn" onclick="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/history.js"></script>
+</body>
+</html>
